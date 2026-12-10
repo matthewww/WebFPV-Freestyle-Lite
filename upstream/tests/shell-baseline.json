@@ -1,0 +1,103 @@
+{
+  "note": "Today's overflow, in CSS pixels, at the window below. Not a target: a screen may already overflow. The check fails when a screen gets worse than this.",
+  "window": {
+    "w": 1600,
+    "h": 900
+  },
+  "screens": {
+    "title": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "courses": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "freestyle": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "quad": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "pilot": {
+      "overflow": 678,
+      "belowFold": 0
+    },
+    "launch": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "rates": {
+      "overflow": 382,
+      "belowFold": 0
+    },
+    "pids": {
+      "overflow": 52,
+      "belowFold": 0
+    },
+    "fc": {
+      "overflow": 3599,
+      "belowFold": 0
+    },
+    "paused": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "results": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "howto": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "tricks": {
+      "overflow": 1605,
+      "belowFold": 0
+    },
+    "credits": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "stickhelp": {
+      "overflow": 0,
+      "belowFold": 0
+    },
+    "advanced": {
+      "overflow": 0,
+      "belowFold": 0
+    }
+  },
+  "foldNote": "How far each list hangs under the command bar on arrival, per window, from the fold pass (MENUS-PLAN.md 0.2). A budget like the one above.",
+  "fold": {
+    "1600x900": {
+      "title": 0,
+      "launch": 0,
+      "paused": 0,
+      "results": 0,
+      "stickhelp": 0,
+      "howto": 0,
+      "credits": 0
+    },
+    "1280x720": {
+      "title": 0,
+      "launch": 0,
+      "paused": 10,
+      "results": 0,
+      "stickhelp": 0,
+      "howto": 146,
+      "credits": 0
+    },
+    "844x390 touch": {
+      "title": 0,
+      "launch": 0,
+      "paused": 0,
+      "results": 44,
+      "stickhelp": 124,
+      "howto": 800,
+      "credits": 0
+    }
+  }
+}

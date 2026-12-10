@@ -1,0 +1,92 @@
+# This file is part of WebFPVSimulator.
+#
+# WebFPVSimulator is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# WebFPVSimulator is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY, without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
+
+# Render blueprint for the simulator. One static site, nothing else.
+#
+# The shell is plain ES modules, three.js arrives from the CDN import map in
+# index.html, and dist/sim.wasm is committed, so there is no build to run and
+# no server to keep awake. A static site on Render never sleeps, which is the
+# reason the simulator is not a web service: the board can spin down between
+# visitors, the thing people actually fly should not.
+#
+# The board lives in its own repo and its own blueprint:
+# https://github.com/Mathew-Harvey/WebFPVSimulator-LeaderBoard
+# Deploy that first, then put its URL in PRODUCTION_BOARD_ORIGIN in
+# src/share/board.js and in SIM_ORIGIN on the board's service. See DEPLOY.md.
+
+services:
+  - type: web
+    name: webfpvsimulator
+    runtime: static
+
+    # The assertion first: both files are fetched at boot and a deploy
+    # missing either of them serves a page that dies on a 404 with nothing in
+    # the log. Fail here instead, where it says which file.
+    #
+    # Then the one build step, scripts/minify.js: whitespace and dead syntax
+    # out of src, configs and tests/lib/simmod.js, on the host's copy only,
+    # names untouched. The headline cost of a visit is these files, 4.2 MB
+    # gzipped for a cold town load against 2.4 MB minified. esbuild is
+    # installed for this step alone, pinned, and never shipped. A file it
+    # cannot parse fails the deploy rather than reaching a visitor.
+    buildCommand: "test -f dist/sim.wasm && test -f tests/lib/simmod.js && npm install --no-save --no-package-lock esbuild@0.25.9 && node scripts/minify.js --in-place"
+
+    # The whole tree, because the page reaches across it at boot:
+    # ../dist/sim.wasm, ./maps/city/... and ../tests/lib/simmod.js, which
+    # src/main.js imports to load the module. Those resolve against the module
+    # rather than the site root, which is what lets this same tree also serve
+    # under webfpv.org/sim/, but they still span the repository. Trimming this
+    # to src plus dist breaks boot. The repo is public and GPLv3, so there is
+    # nothing here that publishing the tree gives away.
+    staticPublishPath: .
+
+    headers:
+      # Nothing in the tree is content hashed, so a long cache can serve a
+      # module graph half from the old deploy and half from the new one. That
+      # failure looks like a physics bug, not a caching bug. no-cache still
+      # lets the CDN answer with a 304 off its ETag, so a warm visitor pays a
+      # round trip and no bytes.
+      #
+      # THIS IS NOT WHAT A BROWSER ON webfpv.org GETS, and the difference has
+      # already broken a live session twice. The origin answers max-age=0 for
+      # every file; through the domain, src/ui/ui.js comes back max-age=14400
+      # while index.html stays at 0, so the sheet is current and the script is
+      # four hours old. Cloudflare's Browser Cache TTL is the setting. See the
+      # measurements under "The browser cache TTL in front" in DEPLOY.md.
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+
+      # The crate is the exception, and it is an exception because it is not
+      # part of the module graph. Nothing imports a track and no track imports
+      # anything, so a visitor holding last week's Tarmac Pulse next to this
+      # week's src/ is not holding a half updated program, they are holding
+      # the same song. What no-cache costs here is a revalidation round trip
+      # per track per visit on a file that is two to five megabytes and never
+      # changes, which is the wrong trade on a phone.
+      #
+      # This is safe ONLY because src/render/tracks.js puts MUSIC_REV in every
+      # music URL as ?v=N. Re-encode the crate, bump MUSIC_REV. A deploy that
+      # changes the audio without bumping it leaves a year of browsers on the
+      # old mix with no way to find out, and that is the failure this comment
+      # exists to prevent.
+      - path: /assets/music/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+
+    # No X-Frame-Options and no frame-ancestors here on purpose. The board
+    # renders each course thumbnail by embedding this site's
+    # /src/share/orbit.html in a cross origin iframe. Denying framing turns
+    # every card on the board into an empty box.
