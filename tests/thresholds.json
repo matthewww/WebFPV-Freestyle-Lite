@@ -1,0 +1,416 @@
+{
+  "_about": [
+    "Single source of every numeric band and method constant used by the harness,",
+    "meaning npm run verify and npm run gen:baseline. Each value carries a source.",
+    "'STAGE1.md check N' means the number is copied from the Verification checks table",
+    "or its method column. 'Loop A harness choice' means STAGE1.md left the number",
+    "unspecified and Loop A fixed it; the reasoning is in PROGRESS.md.",
+    "This file is owned by Loop A. Loop B must not edit it. Argue in PROGRESS.md instead."
+  ],
+  "physics": {
+    "step_hz": {
+      "value": 1000,
+      "source": "CLAUDE.md fixed timestep, mirrored by SIM_STEP_HZ in sim_abi.h"
+    }
+  },
+  "replay": {
+    "canonical_render_hz": {
+      "value": 60,
+      "source": "Loop A harness choice, canonical sim_step batching rate for the trace hash in checks 2 and 3"
+    },
+    "trace_stride_ms": {
+      "value": 10,
+      "source": "Loop A harness choice, state block sampled into the trace every 10 ms"
+    },
+    "input_sample_hz": {
+      "value": 250,
+      "source": "Loop A harness choice, inside the 125 to 1000 Hz HID report range in STAGE1.md input section"
+    }
+  },
+  "checks": {
+    "build-clean": {
+      "num": 1,
+      "build_exit_code": {
+        "value": 0,
+        "source": "STAGE1.md check 1, npm run build:wasm exits 0"
+      },
+      "vendor_diff_chars": {
+        "value": 0,
+        "source": "STAGE1.md check 1, git diff --stat vendor/betaflight empty"
+      },
+      "abi_version": {
+        "value": 1,
+        "source": "src/native/sim_abi.h, host and module must agree"
+      }
+    },
+    "determinism-repeat": {
+      "num": 2,
+      "hash_mismatches": {
+        "value": 0,
+        "source": "STAGE1.md check 2, two replays in one process hash identical"
+      }
+    },
+    "determinism-cross-host": {
+      "num": 3,
+      "hash_mismatches": {
+        "value": 0,
+        "source": "STAGE1.md check 3, Node and headless Chrome hashes identical"
+      }
+    },
+    "frame-independence": {
+      "num": 4,
+      "render_rates_hz": {
+        "value": [
+          30,
+          60,
+          144,
+          240
+        ],
+        "source": "STAGE1.md check 4"
+      },
+      "distinct_hashes": {
+        "value": 1,
+        "source": "STAGE1.md check 4, all four traces identical"
+      }
+    },
+    "hover-throttle": {
+      "num": 5,
+      "cell_voltage": {
+        "value": 4.0,
+        "source": "STAGE1.md check 5 method, trim at 4.0 V per cell"
+      },
+      "band": {
+        "min": 0.2,
+        "max": 0.3,
+        "source": "STAGE1.md check 5, pass band 0.20 to 0.30"
+      },
+      "settle_s": {
+        "value": 2.0,
+        "source": "Loop A harness choice, sim time per trim candidate before judging climb"
+      },
+      "vz_tolerance_m_s": {
+        "value": 0.05,
+        "source": "Loop A harness choice, |vertical velocity| below this at settle counts as hover"
+      },
+      "max_bisection_steps": {
+        "value": 24,
+        "source": "Loop A harness choice, trim search iteration cap"
+      }
+    },
+    "punch-out": {
+      "num": 6,
+      "cell_voltage": {
+        "value": 4.2,
+        "source": "Loop A harness choice, full charge, STAGE1.md quotes thrust to weight at full charge"
+      },
+      "hover_settle_s": {
+        "value": 2.0,
+        "source": "Loop A harness choice, steady hover time before the punch"
+      },
+      "full_throttle_s": {
+        "value": 3.0,
+        "source": "STAGE1.md check 6 method, full throttle 3.0 s"
+      },
+      "band_m": {
+        "min": 55,
+        "max": 85,
+        "source": "STAGE1.md check 6, altitude gained 55 to 85 m"
+      }
+    },
+    "terminal-velocity": {
+      "num": 7,
+      "cell_voltage": {
+        "value": 4.2,
+        "source": "Loop A harness choice, full charge"
+      },
+      "duration_s": {
+        "value": 20.0,
+        "source": "STAGE1.md check 7 method, full throttle 20 s"
+      },
+      "plateau_window_s": {
+        "value": 2.0,
+        "source": "Loop A harness choice, speed averaged over the final window"
+      },
+      "band_m_s": {
+        "min": 30,
+        "max": 40,
+        "source": "STAGE1.md check 7, plateau 30 to 40 m/s"
+      }
+    },
+    "motor-step-response": {
+      "num": 8,
+      "cell_voltage": {
+        "value": 4.2,
+        "source": "Loop A harness choice, full charge"
+      },
+      "pre_hold_s": {
+        "value": 0.2,
+        "source": "Loop A harness choice, all motors held at zero before the step"
+      },
+      "settle_s": {
+        "value": 1.0,
+        "source": "Loop A harness choice, RPM at this time after the step treated as final"
+      },
+      "target_fraction": {
+        "value": 0.63,
+        "source": "STAGE1.md check 8 method, time to 63 percent of final RPM"
+      },
+      "band_s": {
+        "min": 0.01,
+        "max": 0.03,
+        "source": "STAGE1.md check 8, 10 to 30 ms"
+      }
+    },
+    "rate-tracking": {
+      "num": 9,
+      "cell_voltage": {
+        "value": 4.2,
+        "source": "Loop A harness choice, full charge"
+      },
+      "throttle": {
+        "value": 0.35,
+        "source": "Loop A harness choice, fixed mid throttle so the check does not depend on hover trim"
+      },
+      "hold_s": {
+        "value": 1.5,
+        "source": "Loop A harness choice, full roll stick hold"
+      },
+      "steady_window_s": {
+        "value": 0.3,
+        "source": "Loop A harness choice, steady state window at the end of the hold"
+      },
+      "tolerance_fraction": {
+        "value": 0.03,
+        "source": "STAGE1.md check 9, within 3 percent of configured max rate"
+      },
+      "actual_srate_to_deg_s": {
+        "value": 10,
+        "source": "Betaflight ACTUAL rates definition, srate stores tens of deg/s; configured max roll rate is parsed from tests/fixtures/config-baseline.diff"
+      }
+    },
+    "yaw-coupling": {
+      "num": 10,
+      "cell_voltage": {
+        "value": 4.2,
+        "source": "Loop A harness choice, full charge"
+      },
+      "throttle": {
+        "value": 0.5,
+        "source": "Loop A harness choice, constant throttle during the roll, STAGE1.md check 10 method says constant throttle"
+      },
+      "roll_hold_s": {
+        "value": 1.0,
+        "source": "Loop A harness choice, duration of the hard roll"
+      },
+      "min_abs_body_yaw_deg": {
+        "value": 0.04,
+        "source": "Re-specified at the owner's request, argued in PROGRESS.md 2026-08-17. The old floor of 2.0 was recorded by its own source as a 'Loop A harness choice', and PROGRESS.md carries a three line proof that a symmetric QUADX cancels roll-to-yaw coupling EXACTLY, for any per-motor physics: reaching 2.0 deg would need about 44 deg of column asymmetry, and a well tuned quad does not yaw two degrees in a one second roll. What the plant models instead is explicit build tolerance, tangential motor cants of -0.9/+1.4/+0.6/-1.2 deg whose sum against the roll column is -1.1 deg, measured at -0.12 deg of drift over this maneuver. The floor is set where deleting that tolerance model (drift collapses toward 0.00, which is where this check sat for the project's whole life) fails loudly, with margin under the measured -0.12."
+      },
+      "expected_sign": {
+        "value": -1,
+        "source": "Loop A provisional choice for a positive (right) roll input with Betaflight props-in rotation. Sign convention: positive r yaws nose left. See PROGRESS.md OPEN QUESTIONS"
+      },
+      "max_abs_body_yaw_deg": {
+        "value": 0.6,
+        "source": "The other half of the band, same argument. Coupling scales linearly with the cant table, so 0.60 deg is about five times the modeled build tolerance: someone inflating the invented cants to fake a bigger coupling, which is exactly how the old 2.0 floor would have had to be satisfied, fails this side. The check now guards the tolerance model from both directions instead of demanding a drift no physical quad exhibits."
+      }
+    },
+    "battery-sag": {
+      "num": 11,
+      "cell_voltages": {
+        "value": [
+          4.2,
+          3.6
+        ],
+        "source": "STAGE1.md check 11 method, identical punch-out at 4.20 and 3.60 V per cell"
+      },
+      "hover_settle_s": {
+        "value": 2.0,
+        "source": "Loop A harness choice, same punch procedure as check 6"
+      },
+      "full_throttle_s": {
+        "value": 3.0,
+        "source": "STAGE1.md check 6 method, reused so the two runs are the check 6 punch-out"
+      },
+      "band_percent": {
+        "min": 4,
+        "max": 15,
+        "source": "STAGE1.md check 11, low voltage peak RPM lower by 4 to 15 percent"
+      }
+    },
+    "diff-passthrough": {
+      "num": 12,
+      "cell_voltage": {
+        "value": 4.2,
+        "source": "Loop A harness choice, full charge"
+      },
+      "throttle": {
+        "value": 0.35,
+        "source": "Loop A harness choice, same procedure as check 9"
+      },
+      "hold_s": {
+        "value": 1.5,
+        "source": "Loop A harness choice, same procedure as check 9"
+      },
+      "steady_window_s": {
+        "value": 0.3,
+        "source": "Loop A harness choice, same procedure as check 9"
+      },
+      "tolerance_fraction": {
+        "value": 0.02,
+        "source": "STAGE1.md check 12, measured max roll rate ratio within 2 percent of the ratio in the diffs; expected ratio is parsed from the two fixture diffs, never hardcoded"
+      }
+    },
+    "console-clean": {
+      "num": 13,
+      "max_errors": {
+        "value": 0,
+        "source": "STAGE1.md check 13, zero errors"
+      },
+      "max_warnings": {
+        "value": 0,
+        "source": "STAGE1.md check 13, zero warnings"
+      }
+    },
+    "audio-bed": {
+      "_about": "The audio bed has to actually start. A user reported that no music played at all, and nothing in tests/ could have caught it: every audio claim in this project was measured by hand with scripts/audio-probe.js against a graph the probe builds itself, so the shell could stop building its own graph entirely and every check would still pass. These bound the live page instead. The generated sixteenth-note scheduler is gone; the live check now asserts the recorded mp3 is playing.",
+      "min_music_gain": {
+        "value": 0.05,
+        "_about": "Music bus gain at the DEFAULT settings, with nothing touched. The run taps a key on the TITLE screen, which is a menu, so what it reads is the menu bed: level 0.5 times MENU_BUS 0.20 is 0.10. The flight bed is level 0.5 times MUSIC_BUS 0.60, so 0.30. 0.05 is a wide floor under the quieter of the two that still catches a silent or unattached bed. The value has not moved; the arithmetic behind it has, because the menu bed did not exist when it was written."
+      },
+      "min_music_advance_s": {
+        "value": 1.0,
+        "_about": "Seconds of HTMLAudioElement currentTime that must elapse across a 2.5 s window after the file has started. The generated sixteenth-note scheduler is gone; a stalled or never-started media element stays at 0. 1.0 is a wide floor, not a tempo claim."
+      },
+      "max_nodes": {
+        "value": 64,
+        "_about": "Web Audio nodes in the live graph. The budget is 64, so this catches an unbounded voice pool without arguing about the exact count. The 59 recorded here before is older than the graph it described: a live run driven the same way this check drives one reads 42 on the title screen, and one of those 42 is the swap gain the music bus gained for the crossfade between the flight and menu crates, so it was 41. The budget is what is asserted, not the count."
+      }
+    },
+    "world-scale": {
+      "num": 15,
+      "craft_body_m": {
+        "min": 0.15,
+        "max": 0.16,
+        "source": "The airframe's own published body length, 0.155 m front to back, measured off the drawn BoxGeometry. A 5 mm band because the number is authored, not sampled."
+      },
+      "craft_sweep_m": {
+        "min": 0.15,
+        "max": 0.2,
+        "source": "Motor at 0.110 m from centre plus 0.0635 m of blade is 0.1735 m. The band spans a 200 to 250 mm class machine, which is what a 5 inch quad is."
+      },
+      "craft_radius_tolerance_m": {
+        "value": 0.0005,
+        "source": "CRAFT_R must BE the swept disc, not approximate it: both are now derived from the same two numbers, so any gap at all is a regression. Half a millimetre is floating point slack."
+      },
+      "gate_opening_m": {
+        "min": 1.7476,
+        "max": 1.7576,
+        "source": "MultiGP's published standard gate opening is 1.524 m square (5 ft) and src/game/track.js still says so. The course is BUILT at GATE_SCALE 1.15 times that, 1.7526 m, at the owner's explicit instruction that the gates be 15 percent larger; the band is that figure plus and minus 5 mm. scene.js already throws on a 10 mm drift at load; this is the independent check."
+      },
+      "grass_blade_m": {
+        "max_min": 0.02,
+        "max_max": 0.12,
+        "source": "The MAXIMUM blade only. Mown chapter grass is 3 to 5 cm and MultiGP asks for a course as flat as possible; the rough is authored 0.03 to 0.09 m and this bands the top of that. THE MINIMUM IS NOT BANDED, and that is the point of the rename: src/render/scene.js authors TWO grass regimes, 0.03 + roll * 0.06 in the rough and 0.006 + roll * 0.012 on the mown pitch, and the reference reports the minimum over both. So the minimum is 0.006 by construction and a 0.02 floor asserted that the mown pitch did not exist. It failed from the day the pitch was authored and it was never measuring the world. The 0.26 to 0.68 m scale error this project shipped once was a blade too TALL, so the maximum is the bound that catches it, and it still does."
+      },
+      "clubhouse_verandah_m": {
+        "min": 2.1,
+        "max": 3.0,
+        "source": "An Australian sports pavilion verandah is 2.4 to 2.7 m of clear headroom at its outer edge, where the roof has fallen for drainage. The band is that figure opened to 2.1 and 3.0, wide enough to accept a re-authored roof pitch and narrow enough that a verandah a pilot could not fly under, or one built at a warehouse's scale, fails it. The measurement is the underside of the verandah roof COLLIDER less the top of the LANDABLE deck, both taken from the lists src/render/scene.js actually consumes, so it bands the clearance a craft meets rather than a number in the dimension table. It is here because the pavilion is the only object on the race field sized by a human instead of by MultiGP or by the airframe, and check 15 exists for exactly that class of error."
+      },
+      "kerb_m": {
+        "min": 0.08,
+        "max": 0.2,
+        "source": "A real Japanese residential kerb face is 0.10 to 0.20 m. Measured as the step the town's own height query returns between carriageway and footway, which is the surface the craft lands on."
+      },
+      "doorway_m": {
+        "min": 1.8,
+        "max": 2.3,
+        "source": "A Japanese residential entrance door is 1.90 to 2.10 m. Measured as the median world bounding box height of every mesh drawn with the front door material."
+      },
+      "boom_m": {
+        "min": 0.9,
+        "max": 1.5,
+        "source": "A Japanese level crossing boom sits 1.00 to 1.40 m above the road. Measured from the arm pivot's world position, and it is what src/maps/city/animation.js gives the boom collider."
+      },
+      "world_scale": {
+        "value": 1,
+        "source": "The world is modelled at 1 times the aircraft's own scale (src/render/frame.js WORLD_SCALE), so a metre in the physics is a metre in the world. It was 1.25 for one round, to answer a report that the drone read too large against the gate and the town. That was the wrong lever: dividing the craft's displacement cannot change the angle a gate subtends, so it made no gate any bigger and it made every course a quarter longer to fly, which is a quarter added to every lap time on the board. Apparent size belongs to the camera and was fixed there, in CAMERA_FOVS. The check divides this back out before banding the airframe, so it is the declared ratio the page has to agree with, not a tolerance."
+      },
+      "collider_scan": {
+        "phantom_m3_max": {
+          "value": 29000,
+          "source": "Solid volume in the city with nothing drawn in it, measured over every collider by src/maps/city/scan.js: each cell of a collider's footprint is cut into 32 slices between the ground and the box top, and a slice no drawn mesh spans is phantom. This is the invisible wall the owner reports, in cubic metres. It is a CEILING at the measured value with headroom, not a target: 87205 m3 under the ownership fit this replaced, 25947 m3 under the slab cut, of 324243 m3 of reachable solid. Some of what is left is not reachable at all, the sealed interior of a building being correctly solid, which this measure cannot tell from an invisible wall; a flood fill that could was tried in an earlier round and leaked through the shells. The cap on how far one face could move, which this replaces, guarded an algorithm that could lose the drawing because it sampled it. The slab cut is a hull over the drawn geometry, so it cannot, and capping the trim would only forbid removing the longest invisible walls."
+        },
+        "over_five_max": {
+          "value": 350,
+          "source": "Colliders with more than five metres of clear air above everything drawn in them. The tail is what gets flown into, so it is bounded separately from the total: a change that halves the volume by shaving every box a little and leaves the outliers alone should not pass. 645 under the ownership fit, 314 under the slab cut."
+        },
+        "holes_max": {
+          "value": 20300,
+          "source": "Drawn objects less than half inside anything solid, of about 39000 probed, foliage and cloth excluded and counted separately. This is the failure the other direction and the gate on every trim: an earlier fit chopped a 78.9 m railing to one post, and that is a hole a quad flies through the scenery. 20288 under the ownership fit, 19027 under the slab cut, so the ceiling is the OLD number: the fit may not trade holes for hugging."
+        },
+        "mean_cover_min": {
+          "value": 0.45,
+          "source": "The share of an average drawn object's own volume that is inside something solid. A count of holes can be held flat while every object gets a little less solid, and this is what sees that. 0.452 under the ownership fit, 0.486 under the slab cut, so the floor is the OLD number for the same reason as the ceiling above."
+        }
+      },
+      "gate_scale": {
+        "value": 1.15,
+        "source": "The declared departure from the rulebook, src/game/track.js GATE_SCALE. Here so that changing how big a gate is has to be done in two places on purpose, rather than in one place by accident."
+      }
+    },
+    "map-isolation": {
+      "num": 16,
+      "city_modules_min": {
+        "value": 55,
+        "source": "The city's import closure is 59 vendored files plus index.js, animation.js, bake.js and references.js. A floor rather than an equality because the browser may serve some from cache within one page life; anything near this number means the graph really arrived."
+      }
+    },
+    "world-golden": {
+      "num": 17,
+      "differing_runs": {
+        "value": 0,
+        "source": "The owner, 2026-09-25: add the world golden to verify. Exact, because scripts/world-golden.js pins every step of every run bit for bit and a run either matches tests/goldens/world.json or it does not."
+      },
+      "runs_min": {
+        "value": 35,
+        "source": "tests/goldens/world.json as recorded at 8e5377e, 35 runs. A floor, so a golden cut down or emptied cannot pass as green; a reviewed re-record that adds runs raises it."
+      },
+      "timeout_ms": {
+        "value": 600000,
+        "source": "Harness choice. The golden takes about 5 s on the container that recorded it; ten minutes is a hung run, not a slow one."
+      }
+    },
+    "crash-pacing": {
+      "num": 18,
+      "failed_lines": {
+        "value": 0,
+        "source": "The owner, 2026-09-26, POLISH-PLAN.md answer 5: judge crashes per physics step, coverage first. Exact, because every line of scripts/crash-pacing.js is a statement that holds or does not: the same verdict at every pacing, the same flight to the bit, the edge still an edge."
+      },
+      "scenarios_min": {
+        "value": 8,
+        "source": "scripts/crash-pacing.js as written on 2026-09-26, 8 scenarios. A floor, so a check cut down or emptied cannot pass as green."
+      },
+      "timeout_ms": {
+        "value": 600000,
+        "source": "Harness choice. The check takes about 20 s on the container that wrote it; ten minutes is a hung run, not a slow one."
+      }
+    },
+    "crash-bounce": {
+      "num": 19,
+      "failed_lines": {
+        "value": 0,
+        "source": "The owner, 2026-10-16: \"no reset, just dull bounce always\". Exact, because every line of scripts/bounce-check.js is a statement that holds or does not: the same flight after the bounce at every pacing, to the bit, and the anchors' bounces."
+      },
+      "scenarios_min": {
+        "value": 8,
+        "source": "scripts/bounce-check.js as written on 2026-10-16, crash-pacing's 8 scenarios. A floor, so a check cut down or emptied cannot pass as green."
+      },
+      "timeout_ms": {
+        "value": 600000,
+        "source": "Harness choice. The check takes about 23 s on the container that wrote it; ten minutes is a hung run, not a slow one."
+      }
+    }
+  }
+}

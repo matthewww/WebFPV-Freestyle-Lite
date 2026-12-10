@@ -1,0 +1,24 @@
+node_modules/
+dist/*
+!dist/sim.wasm
+build/
+*.log
+.DS_Store
+.loop/shots/
+# Loop SCREENSHOTS. The review loops write a still per round per view, and
+# 175 of them had been committed: 77 MB of the repository's 79 MB of .loop,
+# and 77 MB of every clone forever, for pictures whose only readers were the
+# round that took them. Nothing in src, scripts, configs or gates.config.json
+# cites one. The loops' RECORDS stay tracked and are the point: the disputes,
+# the handovers, the state, the probe JSON, and .loop/evidence, which
+# src/game/track.js and src/render/scene.js cite as the provenance for
+# numbers that are in the code.
+.loop/**/*.png
+tracks/json/edit-keys.json
+# Plan view PNGs written by tracks/plan.mjs while reviewing an import.
+tracks/_review/
+
+# Music masters. The crate is committed as encoded output only, see
+# scripts/music.js. The masters are the mp3s as they stood at commit
+# f9e0804 and weigh 75 MB, which is not a thing to carry twice.
+assets/music-src/
