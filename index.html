@@ -79,11 +79,234 @@
       #loading[data-error] {
         color: #ff9d8a;
       }
+      #notice {
+        position: fixed;
+        left: 50%;
+        bottom: 12%;
+        transform: translateX(-50%);
+        color: #ffe9c8;
+        font: 14px/1.5 system-ui, sans-serif;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        text-align: center;
+        pointer-events: none;
+        white-space: pre;
+      }
+      /*
+       * THE OVERLAY PANELS: the settings overlay and the calibration
+       * screen. One plain well over the flight, the same glasses the menu
+       * block sits in upstream (index.html 4478).
+       */
+      #settings,
+      #calibrate {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        overflow-y: auto;
+        background: rgba(8, 10, 14, 0.72);
+        z-index: 10;
+      }
+      #settings[hidden],
+      #calibrate[hidden] {
+        display: none;
+      }
+      .fsl-panel {
+        background: rgba(16, 22, 17, 0.92);
+        box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.10);
+        border-radius: 6px;
+        color: #f0ead6;
+        font: 13px/1.5 system-ui, sans-serif;
+        padding: 18px 22px 24px;
+        margin: 24px;
+        max-width: 860px;
+        width: min(100%, 860px);
+      }
+      .fsl-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .fsl-head h1 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      .fsl-section {
+        margin: 14px 0 0;
+        border-top: 1px solid rgba(244, 236, 214, 0.12);
+        padding-top: 10px;
+      }
+      .fsl-section h2 {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(157, 179, 200, 0.9);
+        margin: 4px 0 8px;
+      }
+      .fsl-axis h3 {
+        font-size: 12px;
+        margin: 8px 0 2px;
+        color: rgba(235, 230, 215, 0.8);
+      }
+      .fsl-row {
+        display: grid;
+        grid-template-columns: 170px 1fr 64px;
+        align-items: center;
+        gap: 10px;
+        padding: 3px 0;
+      }
+      .fsl-row-name {
+        color: rgba(235, 230, 215, 0.85);
+      }
+      .fsl-row-val {
+        text-align: right;
+        font-weight: 650;
+        color: #ffe9a8;
+        white-space: nowrap;
+      }
+      .fsl-btn {
+        background: rgba(244, 236, 214, 0.12);
+        border: 1px solid rgba(244, 236, 214, 0.2);
+        border-radius: 4px;
+        color: #f0ead6;
+        font: inherit;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .fsl-btn:hover {
+        background: rgba(244, 236, 214, 0.2);
+      }
+      .fsl-stored-note {
+        margin-top: 12px;
+        color: #ff9d8a;
+      }
+      /* THE WIZARD SCREEN over InputManager's own wizard. */
+      .fsl-cal-prompt {
+        font-size: 15px;
+        font-weight: 650;
+        margin: 10px 0 2px;
+      }
+      .fsl-cal-hint {
+        color: rgba(235, 230, 215, 0.7);
+        margin: 2px 0 8px;
+      }
+      .fsl-cal-step {
+        color: #ffe9a8;
+        margin: 2px 0 10px;
+      }
+      .fsl-cal-axis,
+      .fsl-cal-ch {
+        display: grid;
+        grid-template-columns: 76px 1fr 44px;
+        gap: 10px;
+        align-items: center;
+        padding: 2px 0;
+      }
+      .fsl-cal-bar {
+        position: relative;
+        height: 10px;
+        border-radius: 3px;
+        background: rgba(16, 22, 17, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.12);
+      }
+      .fsl-cal-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 3px;
+        background: #7dffb4;
+        opacity: 0.85;
+      }
+      .fsl-cal-ch .fsl-cal-fill {
+        background: #e8a8b8;
+      }
+      .fsl-cal-rest {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        width: 2px;
+        background: rgba(244, 236, 214, 0.7);
+      }
+      .fsl-cal-val {
+        text-align: right;
+        color: rgba(235, 230, 215, 0.8);
+      }
+      .fsl-cal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .fsl-cal-actions .fsl-btn[hidden] {
+        display: none;
+      }
+      .fsl-cal-assign {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .fsl-cal-assign .fsl-cal-hint {
+        flex-basis: 100%;
+        margin: 0 0 4px;
+      }
+      /*
+       * The rates and PID panels' own styling, copied from the relevant
+       * index.html rules (PLAN.md line 55), not the 7.8k line stylesheet.
+       */
+      .rates-panel {
+        display: flex; flex-direction: column;
+        width: 100%;
+        pointer-events: none;
+      }
+      .rates-graph-wrap {
+        height: clamp(140px, 20vh, 220px);
+        border-radius: 4px;
+        background: rgba(16, 22, 17, 0.72);
+        box-shadow: inset 0 0 0 1px rgba(244, 236, 214, 0.10);
+        overflow: hidden;
+      }
+      .rates-graph { display: block; width: 100%; height: 100%; }
+      .rates-legend {
+        display: flex; gap: 20px; flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .rates-key { display: flex; align-items: baseline; gap: 7px; }
+      .rates-key-dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        align-self: center;
+      }
+      .rates-key-dash {
+        width: 18px; height: 2px; border-radius: 0;
+        -webkit-mask-image: repeating-linear-gradient(to right, #000 0 5px, transparent 5px 9px);
+        mask-image: repeating-linear-gradient(to right, #000 0 5px, transparent 5px 9px);
+      }
+      .rates-key-lab {
+        font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+        color: rgba(235, 230, 215, 0.66);
+      }
+      .rates-key-val { font-size: 13px; font-weight: 650; color: #f0ead6; }
+      .rates-readout {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
+        gap: 10px 14px; margin: 14px 0 0;
+      }
+      .rates-cell { min-width: 0; }
+      .rates-readout dt {
+        font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+        color: rgba(157, 179, 200, 0.85);
+      }
+      .rates-readout dd {
+        margin: 3px 0 0; font-size: 14px; font-weight: 650;
+        color: #f0ead6; white-space: nowrap;
+      }
     </style>
   </head>
   <body>
     <canvas id="view"></canvas>
     <div id="hud"></div>
+    <div id="notice" hidden></div>
     <div id="loading">loading the town...</div>
     <script type="module" src="src/lite.js"></script>
   </body>

@@ -14,9 +14,12 @@ then open `http://127.0.0.1:8000/` in Chrome. No radio needed to try it: WASD pl
 
 | Input | Action |
 |---|---|
+| W/S, throttle; arrows or right stick keys | Fly (no radio needed) |
 | R, pad Back/Select | Reset to spawn |
-| Esc, pad Start | Settings |
+| Esc, pad Start | Settings (graphics, rates, tuning, radio, audio) |
 | Throttle > 0.25 | Take off from spawn |
+
+The stick calibration wizard opens by itself on first boot with a pad in and no stored stick map, and lives under Settings, Radio, Calibrate sticks. The same storage keys as the full sim (`webfpv_stick_map_v1`).
 
 ## Layout
 
