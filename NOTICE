@@ -1,0 +1,25 @@
+# NOTICE
+
+WebFPV-Freestyle-Lite is distributed under the GNU General Public License
+version 3 or later. See LICENSE.
+
+This fork is a derivative work of WebFPVSimulator, by Mathew Harvey and
+contributors: https://github.com/Mathew-Harvey/WebFPVSimulator, itself
+GPLv3. The whole of upstream/, the subtree this fork reuses unchanged, keeps
+its own copyright notices, headers and NOTICE; this fork adds no different
+terms to them.
+
+Lite's own hand written files (src/lite.js, src/settings.js,
+src/calibrate.js, index.html, serve.js, check-upstream.js, the docs) are
+GPLv3 like the work they belong to.
+
+Third party material inside upstream/ is recorded in upstream/NOTICE. The
+one that reaches the fork's runtime is the sakura-crossing cel kit, MIT,
+Copyright (c) 2026 Kenton Wang, vendored at
+upstream/src/maps/city/vendored/ with its licence text beside it
+(upstream/src/maps/city/vendored/LICENSE). The MIT permission notice
+travels with those files, as it must.
+
+The fork fetches three.js, r160, from the jsDelivr CDN at run time, under
+the MIT licence: https://github.com/mrdoob/three.js. Nothing else comes
+from outside the local tree.

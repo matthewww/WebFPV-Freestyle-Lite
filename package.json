@@ -1,0 +1,12 @@
+{
+  "name": "webfpv-freestyle-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Town-only 5 inch fork of WebFPVSimulator. Boots straight into one freestyle map.",
+  "scripts": {
+    "serve": "node serve.js",
+    "check:upstream": "node check-upstream.js"
+  },
+  "license": "GPL-3.0-or-later"
+}

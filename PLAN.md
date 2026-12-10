@@ -2,7 +2,7 @@
 
 ## Context
 
-WebFPVSimulator's shell (`src/main.js`, 18.5k lines) carries career, multiplayer, track builder, ghosts, 40 maps, menus, music and sharing. The owner wants a separate, stripped fork that opens straight into one freestyle map, the town (`city`), on the stock 5 inch, using as little as possible. Decisions taken: **new thin shell** reusing the core modules unchanged, **the town**, **local folder only** (`C:\Dev\Repos\Github\WebFPV-Freestyle-Lite`, its own git history, no remote, no hosting).
+WebFPVSimulator's shell (`src/main.js`, 18.5k lines) carries career, multiplayer, track builder, ghosts, 40 maps, menus, music and sharing. The owner wants a separate, stripped fork that opens straight into one freestyle map, the town (`city`), on the stock 5 inch, using as little as possible. Decisions taken: **new thin shell** reusing the core modules unchanged, **the town**, **local folder only** (`F:\Repos\github\WebFPV-Freestyle-Lite`, its own git history, no hosting for now; an `origin` remote is configured but nothing is pushed until the owner says so).
 
 The flight path stays honest: the same `dist/sim.wasm` (Betaflight + plant), the same config composition, the same world upload, ground feed and crash judge. Only the shell around them is re-written, and small.
 
