@@ -31,6 +31,9 @@ import { STICK_MODES, DEFAULT_STICK_MODE } from '../upstream/src/input/stickmode
 import { TUNE_DEFAULTS } from '../upstream/src/share/tune.js';
 
 const STORE_KEY = 'fslite.settings.v1';
+/* Keys of VIGNETTE_CURVES in lite.js; lite.js imports this file, so the
+   list lives here rather than importing back. */
+const VIGNETTE_CURVE_IDS = ['soft', 'lens', 'heavy', 'goggles'];
 
 /* The stock 5 inch, the same numbers the full sim boots with
    (PLAN.md item 1). The tune defaults are what pilots sent
@@ -41,6 +44,17 @@ export const LITE_DEFAULTS = Object.freeze({
   cameraFov: 85,
   cameraAngle: 30,
   fisheye: 0,
+  /* Metres the town is drawn to, fog included; 0 is the quality's own
+     (50, 58 or 70 m, src/render/quality.js). */
+  viewDistance: 0,
+  /* Distance colour fade and height haze (installAerialFog in lite.js). */
+  atmosphere: true,
+  /* The grade pass's vignette in percent; 15 is the town's own 0.15
+     (src/maps/city/vendored/core/post.js). */
+  vignette: 15,
+  /* soft (the town's own), lens, heavy or goggles: VIGNETTE_CURVES in
+     lite.js. */
+  vignetteCurve: 'soft',
   rates: normaliseRates({}),
   pids: {},
   airGrip: TUNE_DEFAULTS['5inch'].airGrip,
@@ -77,6 +91,10 @@ export function loadSettings() {
     cameraFov: clamp(s.cameraFov, 60, 120, LITE_DEFAULTS.cameraFov),
     cameraAngle: clamp(s.cameraAngle, 0, 70, LITE_DEFAULTS.cameraAngle),
     fisheye: clamp(s.fisheye, 0, 95, LITE_DEFAULTS.fisheye),
+    viewDistance: clamp(s.viewDistance, 0, 400, LITE_DEFAULTS.viewDistance),
+    vignette: clamp(s.vignette, 0, 100, LITE_DEFAULTS.vignette),
+    vignetteCurve: VIGNETTE_CURVE_IDS.includes(s.vignetteCurve) ? s.vignetteCurve : LITE_DEFAULTS.vignetteCurve,
+    atmosphere: typeof s.atmosphere === 'boolean' ? s.atmosphere : LITE_DEFAULTS.atmosphere,
     rates: normaliseRates(s.rates),
     pids: normalisePids(s.pids),
     airGrip: clamp(s.airGrip, 50, 175, LITE_DEFAULTS.airGrip),
@@ -110,7 +128,7 @@ function row(label, input, unit) {
   const out = document.createElement('span');
   out.className = 'fsl-row-val';
   const paint = () => {
-    out.textContent = `${input.value}${unit || ''}`;
+    out.textContent = typeof unit === 'function' ? unit(input.value) : `${input.value}${unit || ''}`;
   };
   input.addEventListener('input', paint);
   paint();
@@ -223,6 +241,53 @@ export function createSettingsPanel({ onApply, onCalibrate, channels }) {
       onApply('fisheye');
     });
     box.append(row('Fisheye', fish, '%'));
+    const view = document.createElement('input');
+    view.type = 'range';
+    view.min = '0';
+    view.max = '400';
+    view.step = '10';
+    view.value = settings.viewDistance;
+    view.addEventListener('change', () => {
+      settings.viewDistance = Number(view.value);
+      persist();
+      onApply('viewDistance');
+    });
+    box.append(row('View distance', view, (v) => (Number(v) ? `${v} m` : 'auto')));
+    const atmo = document.createElement('input');
+    atmo.type = 'checkbox';
+    atmo.checked = settings.atmosphere;
+    atmo.addEventListener('change', () => {
+      settings.atmosphere = atmo.checked;
+      persist();
+      onApply('atmosphere');
+    });
+    box.append(row('Atmosphere', atmo, () => (atmo.checked ? 'on' : 'off')));
+    const vig = document.createElement('input');
+    vig.type = 'range';
+    vig.min = '0';
+    vig.max = '100';
+    vig.step = '1';
+    vig.value = settings.vignette;
+    vig.addEventListener('input', () => {
+      settings.vignette = Number(vig.value);
+      onApply('vignette');
+    });
+    vig.addEventListener('change', persist);
+    box.append(row('Vignette', vig, '%'));
+    const curve = document.createElement('select');
+    for (const id of VIGNETTE_CURVE_IDS) {
+      const o = document.createElement('option');
+      o.value = id;
+      o.textContent = id;
+      curve.append(o);
+    }
+    curve.value = settings.vignetteCurve;
+    curve.addEventListener('change', () => {
+      settings.vignetteCurve = curve.value;
+      persist();
+      onApply('vignetteCurve');
+    });
+    box.append(row('Vignette curve', curve, () => ''));
     panel.append(box);
   }
 

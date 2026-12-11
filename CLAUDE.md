@@ -12,5 +12,5 @@ WebFPV-Freestyle-Lite: a town-only 5 inch fork of WebFPVSimulator. The plan is P
 
 ## Running
 
-- `npm run serve` starts `serve.js` on `http://127.0.0.1:8000/`.
+- `npm run serve` starts `serve.js` on `http://127.0.0.1:8002/`.
 - `npm run check:upstream` verifies the subtree is unmodified.

@@ -863,6 +863,142 @@ function applyRenderScaleLite() {
    (main.js:8890, minus every world but the town). Disposing before
    building is what keeps two maps' render targets from ever
    coexisting. */
+/*
+ * View distance. The town hides cells past the cull radius, and the fog
+ * has to end inside that radius or buildings wink out in clear air
+ * (CULL_RADIUS note in upstream/src/maps/city/index.js), so the two move
+ * together: fog ends 4 m short of the cull, as buildMap sets it, and
+ * starts at the same third of the way out as High's 22 of 65. 0 puts
+ * back what the quality built. Far past the default costs draw calls.
+ */
+const FOG_NEAR_SHARE = 22 / 65;
+
+/*
+ * Aerial perspective and height haze, on Three's own fog chunks, the way
+ * src/render/celmat.js patches the gradient map chunk. Two changes to
+ * linear fog, both of which still end at exactly the fog colour at
+ * fog.far, so the cull past it stays invisible:
+ *
+ * Distance washes colour out before the fog takes it: saturation and
+ * contrast fall from half the fog start, so far blocks read as far even
+ * while still clear. Height thins the haze: the fog curve is raised to a
+ * power that grows with a fragment's height over the street, so rooftops
+ * and the skyline stand out of a hazy street level at middle distance.
+ * World height comes from the view space position through the view
+ * matrix's transpose, which is exact for a rigid camera and needs no new
+ * uniform. Set once, before the first material compiles.
+ *
+ * The switch rides in the sign of fog.near: negative is off. Three keys
+ * its built-in programs by material type, not chunk text, so re-patching
+ * the chunks and recompiling would not reliably swap them, and fogNear is
+ * a uniform every fogged material already uploads each frame. Only Lite
+ * writes fog.near in the town (bake.js reads fog.far alone).
+ */
+const AERIAL_DESAT = 0.55;
+const AERIAL_TINT = 0.2;
+const HAZE_LIFT = 1.6;
+const HAZE_TOP_M = 35;
+function installAerialFog() {
+  const C = THREE.ShaderChunk;
+  const mixLine = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
+  if (!C.fog_fragment.includes(mixLine) || !C.fog_fragment.includes('float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );')
+    || C.fog_fragment.includes('fogWorldY')) {
+    return;
+  }
+  C.fog_pars_vertex += '\n#ifdef USE_FOG\n\tvarying float fogWorldY;\n#endif';
+  C.fog_vertex += '\n#ifdef USE_FOG\n\tfogWorldY = ( ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ) ).y;\n#endif';
+  C.fog_pars_fragment += '\n#ifdef USE_FOG\n\tvarying float fogWorldY;\n#endif';
+  const linLine = 'float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );';
+  C.fog_fragment = C.fog_fragment.replace(linLine, 'float fogFactor = smoothstep( abs( fogNear ), fogFar, vFogDepth );');
+  C.fog_fragment = C.fog_fragment.replace(mixLine, `
+	#ifndef FOG_EXP2
+	if ( fogNear > 0.0 ) {
+		float fogLift = 1.0 + ${HAZE_LIFT.toFixed(2)} * clamp( fogWorldY / ${HAZE_TOP_M.toFixed(1)}, 0.0, 1.0 );
+		fogFactor = pow( fogFactor, fogLift );
+		float aerial = smoothstep( fogNear * 0.5, fogFar, vFogDepth );
+		float fogLuma = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( fogLuma ), aerial * ${AERIAL_DESAT.toFixed(2)} );
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, aerial * ${AERIAL_TINT.toFixed(2)} );
+	}
+	#endif
+	${mixLine}`);
+}
+let fogBuilt = null;
+
+function applyViewDistance() {
+  if (!map || !map.scene.fog) {
+    return;
+  }
+  const fog = map.scene.fog;
+  fogBuilt ??= { near: fog.near, far: fog.far };
+  const d = liteSettings.viewDistance;
+  if (!d) {
+    map.setCullRadius(null);
+    fog.near = fogBuilt.near;
+    fog.far = fogBuilt.far;
+  } else {
+    const radius = Math.max(40, d);
+    map.setCullRadius(radius);
+    fog.far = radius - 4;
+    fog.near = fog.far * FOG_NEAR_SHARE;
+  }
+  /* The atmosphere switch (installAerialFog). */
+  fog.near = liteSettings.atmosphere ? Math.abs(fog.near) : -Math.abs(fog.near);
+}
+
+/* The vignette: the grade pass's own uniform, which nothing in the town
+   writes after the build (only the built maps' looks set it). The town
+   draws through the vendored pipeline, whose grade keeps its uniforms on
+   .mat; the lookup is fisheye.js setFisheye's, which covers both. */
+/*
+ * The curve presets. The vendored grade's vignette is
+ * pow(clamp(r), 2.6) over r, 0 at the centre and 1 at the corners; the
+ * patch below makes it pow(clamp((r - start) / (1 - start)), power), so a
+ * preset is [start, power]: start is where the darkening begins, power how
+ * fast it then comes in. Power stays at 1.5 or more: under 1 the curve
+ * starts with a kink at `start`, which draws a bright ring across the sky
+ * (seen in the browser with goggles at [0.5, 0.5]). Soft is the
+ * town's own line, unchanged. An in place edit of the pipeline's own
+ * material, as fisheye.js fisheyePipeline makes, so nothing under
+ * upstream/ changes; if a vendored update moves the line, the presets go
+ * quiet and the strength slider still works.
+ */
+const VIGNETTE_CURVES = Object.freeze({
+  soft: [0, 2.6],
+  lens: [0.1, 1.8],
+  heavy: [0.2, 1.5],
+  goggles: [0.3, 1.5],
+});
+const VIGNETTE_LINE = 'c *= 1.0 - uVignette * pow( clamp( r, 0.0, 1.0 ), 2.6 );';
+function vignetteUniforms() {
+  const g = map && map.post && map.post.grade;
+  const mat = g && (g.mat || g.material);
+  if (!mat || !mat.uniforms || !mat.uniforms.uVignette) {
+    return null;
+  }
+  if (!mat.uniforms.uVigShape && mat.fragmentShader.includes(VIGNETTE_LINE)) {
+    mat.fragmentShader = mat.fragmentShader
+      .replace('void main() {', 'uniform vec2 uVigShape;\nvoid main() {')
+      .replace(VIGNETTE_LINE,
+        'c *= 1.0 - uVignette * pow( clamp( ( r - uVigShape.x ) / ( 1.0 - uVigShape.x ), 0.0, 1.0 ), uVigShape.y );');
+    mat.uniforms.uVigShape = { value: new THREE.Vector2(0, 2.6) };
+    mat.needsUpdate = true;
+  }
+  return mat.uniforms;
+}
+
+function applyVignette() {
+  const u = vignetteUniforms();
+  if (!u) {
+    return;
+  }
+  u.uVignette.value = liteSettings.vignette / 100;
+  const curve = VIGNETTE_CURVES[liteSettings.vignetteCurve] || VIGNETTE_CURVES.soft;
+  if (u.uVigShape) {
+    u.uVigShape.value.set(curve[0], curve[1]);
+  }
+}
+
 async function rebuildMap() {
   if (swapBusy || !shell) {
     return;
@@ -882,6 +1018,9 @@ async function rebuildMap() {
     }
     applyPixelRatio(shell, quality, 1);
     map = await buildMap(shell, (f) => say(`rebuilding the town... ${Math.round(f * 100)}%`), { quality });
+    fogBuilt = null;
+    applyViewDistance();
+    applyVignette();
     applyLook(map.scene, shell.quad);
     shell.quad.visible = false;
     applyRenderScaleLite();
@@ -915,6 +1054,14 @@ function applyLiteSettings(name) {
       break;
     case 'uptilt':
       camTilt = clampCameraAngle(s.cameraAngle);
+      break;
+    case 'viewDistance':
+    case 'atmosphere':
+      applyViewDistance();
+      break;
+    case 'vignette':
+    case 'vignetteCurve':
+      applyVignette();
       break;
     case 'fisheye':
       /* Read per frame, set only when one of its inputs moved
@@ -1111,12 +1258,16 @@ function decayImpactKick(dtMs) {
 }
 
 function wireInput() {
-  input.onKey = (code) => {
+  input.onKey = (code, repeat) => {
     /* A key is a gesture: the audio asks for itself here first
        (main.js:11825). */
     wakeAudio();
     if (code === 'KeyR') {
       reset();
+      return;
+    }
+    if (code === 'KeyP' && !repeat) {
+      statsOn = !statsOn;
       return;
     }
     /* Escape: out of the wizard first, then the panel (main.js:2119 hands
@@ -1612,22 +1763,46 @@ function frameBody(nowWall) {
      simTimeMs. */
   map.updateAnim(simTimeMs);
   map.updateShadowFocus(camera.position);
+  if (statsOn) {
+    shell.renderer.info.reset();
+  }
   map.post.render();
+  if (statsOn) {
+    const info = shell.renderer.info.render;
+    frameStats.calls = info.calls;
+    frameStats.tris = info.triangles;
+  }
 }
 
 /* The HUD: one corner line, updated five times a second, not a layout
    every frame (PLAN.md item 8). The trick line rides above it and fades
    on its own clock. */
 let hudAt = 0;
+/* P toggles the draw cost line: draw calls and triangles summed over every
+   pass of the frame (autoReset off while on, as main.js:15624 does), and
+   the frame interval averaged between HUD paints. */
+let statsOn = false;
+const frameStats = { calls: 0, tris: 0, frames: 0, sinceMs: 0 };
 function hudFrame(nowWall) {
+  frameStats.frames += 1;
   if (trickLine && nowWall > trickLine.untilMs) {
     trickLine = null;
   }
   if (nowWall - hudAt < 200) {
     return;
   }
-  hudAt = nowWall;
   const lines = [];
+  if (statsOn) {
+    shell.renderer.info.autoReset = false;
+    const ms = frameStats.frames ? (nowWall - frameStats.sinceMs) / frameStats.frames : 0;
+    const view = liteSettings.viewDistance ? `${liteSettings.viewDistance} m` : 'auto';
+    lines.push(`${frameStats.calls} calls  ${(frameStats.tris / 1000).toFixed(0)}k tris  ${ms.toFixed(1)} ms  view ${view}`);
+  } else {
+    shell.renderer.info.autoReset = true;
+  }
+  frameStats.frames = 0;
+  frameStats.sinceMs = nowWall;
+  hudAt = nowWall;
   if (trickLine) {
     lines.push(trickLine.text);
   }
@@ -1735,6 +1910,10 @@ async function boot() {
     },
     channels: () => input.channels,
   });
+  /* The panel's object is the live one: it writes there before onApply,
+     so Lite must read the same object or every change waits for a
+     reload. */
+  liteSettings = settingsUi.settings;
   document.body.append(calibrateUi.root, settingsUi.root);
 
   say('loading the physics...');
@@ -1787,8 +1966,11 @@ async function boot() {
   audio.setLevel(liteSettings.volume / 10);
   audio.setMix({ motors: liteSettings.mixMotors, wind: liteSettings.mixWind });
 
+  installAerialFog();
   say('building the town...');
   map = await buildMap(shell, (f) => say(`building the town... ${Math.round(f * 100)}%`), { quality: 'low' });
+  applyViewDistance();
+  applyVignette();
   applyLook(map.scene, shell.quad);
   applyPixelRatio(shell, 'low', 1);
   /* FPV hides the aircraft (PLAN.md item 2). */

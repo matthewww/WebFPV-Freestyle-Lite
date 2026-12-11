@@ -8,7 +8,7 @@ A stripped fork of [WebFPVSimulator](https://github.com/Mathew-Harvey/WebFPVSimu
 npm run serve
 ```
 
-then open `http://127.0.0.1:8000/` in Chrome. No radio needed to try it: WASD plus arrows drive the sticks. The flight path stays honest: the same `upstream/dist/sim.wasm` (Betaflight + plant), the same config composition, the same world upload, ground feed and crash judge.
+then open `http://127.0.0.1:8002/` in Chrome. No radio needed to try it: WASD plus arrows drive the sticks. The flight path stays honest: the same `upstream/dist/sim.wasm` (Betaflight + plant), the same config composition, the same world upload, ground feed and crash judge.
 
 ## Controls
 

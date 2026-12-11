@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 
 /* The fork root: this file sits at it, not one below like upstream's. */
 const root = fileURLToPath(new URL('./', import.meta.url));
-const port = Number(process.env.PORT || 8000);
+const port = Number(process.env.PORT || 8002);
 
 const MIME = new Map([
   ['.html', 'text/html; charset=utf-8'],

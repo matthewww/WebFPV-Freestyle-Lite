@@ -89,7 +89,7 @@ Touch sticks: settled no (owner, 2026-12-10): the audience flies radios. Still o
 
 ## Verification
 
-- Cheap: `node serve.js`, then load `http://127.0.0.1:8000/` in Chrome via the DevTools MCP; no page errors or failed requests, screenshot of the town in FPV, network panel shows nothing fetched from outside the closure plus the three CDN.
+- Cheap: `node serve.js`, then load `http://127.0.0.1:8002/` in Chrome via the DevTools MCP; no page errors or failed requests, screenshot of the town in FPV, network panel shows nothing fetched from outside the closure plus the three CDN.
 - Calibration: headless Chromium has no gamepad, so the screen is checked for opening and cancelling cleanly with none present (it must say no radio, not hang); the real wizard is checked by the owner with a radio in the fly-it pass.
 - Settings smoke: change quality, a rate, a slider; confirm the map rebuilds, `sim.init` returns OK and the curve graph moves; reload and confirm they persisted.
 - Behaviour smoke in the same page: drive `window.__stick` (the harness override in `input.js`) for throttle up, a roll, throttle off; confirm takeoff, a crash bounce against a wall and landing, and that R resets to spawn.
